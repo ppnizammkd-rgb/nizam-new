@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cashier Difference Report</title>
+<style>
+:root{
+  --bg:#f4f6f5; --card:#ffffff; --ink:#14201c; --muted:#5d6b66; --line:#dfe5e2;
+  --brand:#0f5c4d; --brand-ink:#ffffff;
+  --ex-bg:#e3f4ea; --ex:#0b6b3a;
+  --sh-bg:#fde9e7; --sh:#b3261e;
+  --ok-bg:#eceff0; --ok:#45524d;
+  --shadow:0 1px 2px rgba(20,32,28,.06),0 6px 20px rgba(20,32,28,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1513; --card:#17211e; --ink:#e8efec; --muted:#9bacA6; --line:#2a3a35;
+    --brand:#3fb59b; --brand-ink:#06201a;
+    --ex-bg:#12362a; --ex:#6fd9a0;
+    --sh-bg:#3d1b18; --sh:#ff9a90;
+    --ok-bg:#222d29; --ok:#aab8b3;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+header.top{display:flex;align-items:center;gap:12px;margin:8px 0 20px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:18px}
+header.top h1{font-size:18px;margin:0;line-height:1.2}
+header.top p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+label{display:block;font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:10px}
+input[type=text]{flex:1;min-width:0;font:inherit;font-size:18px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);letter-spacing:.04em}
+input[type=text]:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 45%,transparent);outline-offset:1px;border-color:var(--brand)}
+button.primary{font:inherit;font-weight:600;padding:14px 22px;border:0;border-radius:12px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+button.primary:disabled{opacity:.6;cursor:wait}
+button.link{font:inherit;background:none;border:0;color:var(--brand);font-weight:600;cursor:pointer;padding:6px 0}
+.err{color:var(--sh);margin:12px 0 0;font-weight:500;min-height:1.4em}
+.hint{color:var(--muted);font-size:13px;margin:12px 0 0}
+#report{display:none}
+.who{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.who h2{margin:0;font-size:20px;line-height:1.2;text-transform:capitalize}
+.who .id{color:var(--muted);font-size:14px;margin-top:2px}
+.filter{margin-bottom:16px}
+select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.hero{border-radius:16px;padding:22px 20px;text-align:center;margin-bottom:12px}
+.hero.excess{background:var(--ex-bg);color:var(--ex)}
+.hero.short{background:var(--sh-bg);color:var(--sh)}
+.hero.zero{background:var(--ok-bg);color:var(--ok)}
+.hero .cap{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.hero .status{font-size:34px;font-weight:800;letter-spacing:.02em;margin:4px 0 0;line-height:1.1}
+.hero .amt{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.hero .amt small{font-size:15px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+h3{font-size:15px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right}
+tr.sub td{font-weight:700;background:var(--bg);border-bottom:0}
+tr.mh td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line);font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.03em}
+.pill.excess{background:var(--ex-bg);color:var(--ex)}
+.pill.short{background:var(--sh-bg);color:var(--sh)}
+.pill.zero{background:var(--ok-bg);color:var(--ok)}
+.pos{color:var(--ex)} .neg{color:var(--sh)}
+.empty{padding:22px 8px;text-align:center;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+@media (max-width:420px){
+  .hero .status{font-size:30px}
+  th,td{padding:9px 5px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">Δ</div>
+    <div>
+      <h1>Cashier Difference Report</h1>
+      <p>Net cash &amp; card difference (OMR)</p>
+    </div>
+  </header>
+
+  <section class="card" id="login">
+    <form id="loginForm" autocomplete="off">
+      <label for="cid">Enter your Cashier ID</label>
+      <div class="row">
+        <input id="cid" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 63573" autocomplete="off" required>
+        <button class="primary" id="go" type="submit">View</button>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+      <p class="hint">You can only see your own difference.</p>
+    </form>
+  </section>
+
+  <section class="card" id="report">
+    <div class="who">
+      <div>
+        <h2 id="wname"></h2>
+        <div class="id" id="wid"></div>
+      </div>
+      <button class="link" id="back" type="button">Change ID</button>
+    </div>
+
+    <div class="filter">
+      <label for="month">Show month</label>
+      <select id="month"></select>
+    </div>
+
+    <div id="view"></div>
+    <p class="note">Net difference = (Cash − System cash) + (Card − System Visa).<br>
+      Excess = more than the system. Short = less than the system.</p>
+  </section>
+</div>
+
+<script>
+const PAYLOAD = {"salt":"FAK5yRB6VcYAk7+0iU1rzg==","iter":150000,"months":[{"key":"2026-11","label":"November 2026"},{"key":"2026-12","label":"December 2026"}],"records":{"6641b2ea5a4ac15cecfa66522d79cf8cd20ca58ed90154cc22b1508771cca5e0":{"iv":"fRZ2gvGsIVCnDh67","ct":"aoYTPUCj4IUbnQeeSiXCTFZLui/rnIAT2TeAG24BdUGncgZx36F3Nyinw02UrJlWwD4j0aGQssk3lAnZ0EVeDdUqvSuVORWeNAiPhcuO3NaIU/w9KBUlBMaABeRf6bbsiMomu3ZqCJRqeRr92/k070F2JWNN6WkbCg7der95G4v5wKQaBnbTh81fidBT3l7SRGeidXBue9vkEO6HLk/866BrMa1Un3T3dY78Cy1SbTcNbrxhNpD3SN3mAsNAE1ckU6gwRCH1mI1KL9NPembej2kK7c6xs64ecPRQ6uCSm6UjjkxYraeIn6M1naynzQThhuS7gkKpWkFEakzw4ANe8yqvo1II7BSj676IXGVh/kMfNxsjNsQpJmDrvAWtmLZCLziFjELNwE2hmA=="},"71f0f90d815604182994d2eb753fdce8b680e5cb808c9f77df1cb9a50e1d79c7":{"iv":"5nk/CspwA1HfG8jD","ct":"89/RvZqDj2/bF+JYzRDJKrVwyXTosYfWhPOgDbqMBDUtKD2RxE6Jpqj2QbU/bcass5qz0yWJCBVxQ9HCQrXmsPLZ1wL8m0sk2BjpaRTAtjbQyQut8cZmDBet4y034Bc3jZd5EFw5cYQF6bit4GFg9T9SYwASdDW0qY6QNniTtiVD5iwQnc6Oh0kePjoHzRN+gp0o5koVX/P5RiUtUoc/ehtusllNNeHjSgZL8xYs+8eKLZi+3hPZxDm0enoSTZ707/kTU86oHI1nwKFkLxdsb4eAcuOSOf5GDC/Yy6/oI45nxenfmzQRBsmgODK4jJBd/v0xI+rM3Q5E/Q408LJD8RN0jbOv7lg1YSseB52BL05/PwogjZff21bCPxIvA/RbSGeauSPqJ8LOxJ6tByo="},"272190c149fec06ac2b81b11eecbf146cdd660a6c63dadf7abde11423a6f8191":{"iv":"huip2qAv08HNvCxp","ct":"LXOkajHwtQdUJcixl8oWbUppPUweRa6+WDCiDoCUY3qZ87T/vj2XZ4aCQWxxtgbBsZrr7PLQ+m+/ywAiclsPVoxv9VJkuEub6N96oBy2M7pDpg5ElHkj5g=="},"4814ca52bd20c1e979547d3fc32838eafb03f15ca3cdbb7eff7b0d7ca8940c05":{"iv":"ApLJnincSFzoD5e7","ct":"sIIaWHHUQDuIiSV4/CTj5Cps9C/UcQiekwmP2EL5UHs1ehLByEVgCadx5KywbRE4S9Wz9koErTiHWdwrlGtPCr/W+dtDLz4="},"02b59a2bb508f18ffccb92b73bf1c537204c86ae25f8d6d16c980ac8440af49f":{"iv":"VAztSa1nOWBMw5op","ct":"AKt5BX+yI2NG2wyeAHLSeUvwTmfqV2gNthxtcMRa1ZZeRmf+O2sBa1Hk/qvWhOlqDbgoAFU/xiRO7NNkE7dxJPg7a3V8kK/EfWWv6G4xsPflKsC7vo1xwts4NA/jg03sEYbGIF4xft1tSov5Y6+uCrvHigmncxoLRp/eUadUi2kW7hfpZfyJXwqxjIPnLJJUjSMAfCZXDPh/z5GQW2kw/MJBpCTLiwQEeM9JAJKLwEVwsqAjyjHjIzFR5dOPzRyM3m55KE+HZ/m+2NjFD1FEYp1/svGFuiZmG+XXrOrUBSqFutr7vIO98h8+CztxSr98L8l8fyePrgrrleCNoaIjj2z3KXWzkvTD+S+Jw4e0jBkIUKJh32ydCcBswaDglWDw5A=="},"a86135224cc698e3e4a79521aeba388768c3b96821f3018e78d9f597c4d97d41":{"iv":"NQsggO/4RdCnRd7j","ct":"wgB30kX3QFnCWdcJ0nYNXsg6D7HKsNnMHkSyyT8A1RCqm7hwTm+DMr9fybr0y2UVJ9kpHEodmwDC0CUTKuDau86WFc313mlZAC2ff5vL+SDC8vVfZvOsiB87eO1Gh5eZKrfPXdjR/aLERQ6G/njUX4IYkd1e0P/erEXnHbpZMn5jUn8rWzfIbhDyPpSvkyuYfv2cwWf72lYIyMqZSHcSkOLwgNQuOQ8O/rSChNmi72xNiYH/jUK6pwpEmlt7pC7BxaOcY1+wKiHtXKX38wtJmj5/KOiGVV3Sn4ZYB5p9oZJw1Z1NEXLECKyL4Gfk1rlr0A82N/U="},"218cf1352cecb7a2dafc7a4f196bbcb1aa190ffa92be974f6aa412f26f190574":{"iv":"vir3UldgaKNdbPX+","ct":"oHudSExy3N7pvu7IXRLv5BkgsN8l2nnw9rqAivivZqXs+ZqZB0jIEhMgdEakpBIKcdOnAsiPJGghXrGAkYlfQYGCnRXKcXkpp6Y9rJ8A/f4RvtGdPrO3x6O5V+eYA4pjkkZvX3RYWn9QWHKpXeOF/FDuNSz0bu0Ovnb7GlOc6Q/r4bWdvwFEDckdrGOKxvUaXEdpWSfNPJQGKw1fsR7yhgBDfQebtsitob0nfoKJzdEsVy8t1MzfEMEdk++bQpsr/rfQXU+Rn6BTENVikEMMfyxogUNJrKHkNc598/wZDeOkeO5JWBW2pK8hbe4fZ7jw/+Rx98ThQv4A4knnjv9uhuqgZrDuZqnDh7YVYJjE1U2l+RG8r9oyBz7Q1MDFfiunCDfg3kKjJUEmEwh0eVJR6b3Lb+gNPH/CKAA="},"d88eeea2c0d3ff57945014b20e46b8895be66a4677a3a3a79f222126497e5c58":{"iv":"l7hP0ApoTqSix9Gz","ct":"X1KNofn1NkN6wVP5uH3O0pxakdyvegFLrBRdVBLXeztGvZkJA/SBAgXpgg4k6cfh6fupicWPl+n0L9oUuM/2LSpXz2Aos+ewR0Gkn0MV7Yfp/ILWCy8="},"0b6a314749d4ee8e8ce1316a0c1304f050f2d6a7ce474d85c9318e3fda1ca7d3":{"iv":"vdx6fSqo5wrUgzSk","ct":"zrjQ1rhsLbH553a8f79biRqTZW4aTCTkqqXspBPnocxhXsZOdI/MXczw00FYvnec97+Pb5iSOMjFgX9HBjceZE3loFuWPdEFzC8fpmVCh9T/VZxFU6AGlnMl21O9HYOV0RHguDU1rsYWSelmZW9uc1473n3vqTbKtSXE76rpgvvujcjs7tYT1ngGBSn5qZaN4JO4xf/QCtA7zv5anrXlFsseD8fl115qmt8rByQhJunQxEA="},"51501193d86810452ffccd0ffec8acaaf6cb1b017e64c005fa23e28252fe14e1":{"iv":"bHjaln2BQaopW9JL","ct":"0lDs8zrg6mz+DwC3mJ7NXOtjELZ10hdUCEk+3OvEyJYx12z9LKz3ekOjT8xwaTBLDgUoCknv49VTI/YxvflQGLiLLKxX4UxBZFzxJT6q206kQlNaVi+/ZkYcJE8NOoXcG2HHm+Q2NmJ+r8gVpBJdRzoH4R6k7g=="},"f9db6f06228b41b294760f796f6a9c4d5767f17a956c4b3f96c9bc9c11e35f49":{"iv":"FxzEutToQMTTJMgI","ct":"jC0ruX7UdJg2Q35I5exPrW28D1ezghOyTFCZywix5dpAe0iU0v5/XXxSQXqCW0NA6SFQRY1+BXg4rFtFWd3yn2CBpyGw6Z17s7nJ73m/9e5d2YLRyNDqu4VEsMmzJ6qoSCZDmtTwbldYRhblWav9gzBGc4fKoBArIM02YbHc9q1Jo4HJD8QchH19mubAgMImmoFJ9ZxNLTqANo7plgaWWJ8KLlweNsh0p6TPqX8rMM5pLntDfr7hzZiPMPI1s3uDdOI9u+4GfADF8AI/ty/iVwSqbBK6yQUU8nMH1uSk2Vv+wNRQ/xBc36TVzWUf5KcPRc6SAgyaGqLTMQy0"},"c6041f05bc6f89db848e3d97a43ddf4cf55aee877435ba88d9058ac40f656d7a":{"iv":"dfmV+8gko87QL+a2","ct":"uFwprqE0k56jil95ENS9ygDIB0JmuayEfTrMNAuebOHf2Bu3au3t8U1LUneKJUE284gMNz7XEyDS5kJ7ycDze8uaHVOY+SgcrF01VWRuIQ=="},"30f32e4214bdbdd89f241f8ddda61df9ec9d3dfd1667e4db25c3badeb6758d10":{"iv":"obH5l7d6fVxYNBuo","ct":"tLDdG7aVlY9BxGDBmOmfzYQFVPyI9StOEBj9VJA2QD5cnECAGrojd0Y6VQdwaztb5rVSs0VrOaEmP8Jt2trMTdHxl6dTN2FBO/lnKGF3hOcYvH9bvRMsY0lZ0vJp1J5ia3UAOvRqE1tmCNpr7rhEgVPdA7l8CHpRqZwt2QtAKqou8XHfNqHGxIh67XFgmx3pBncvx+yzwTgUNNiZCRYsuYGRKdsgO2FUhcSz+Rtws3fiyD+WZ2I+bLN8n4OxQu+mSXPEB1pMbZukFJdc+dDIYNd2CuJTEehXhRuaGrAgMvZI7LwL9F/PFSsXnSCnpbG7GWLS+Czmamnj1GpmlfLaXAVxplf4rSrmZ4bfe24="},"5127ad0191a6fda86a437d390c59593bbc26eba4f0cbf9bdfd0278645751f9f7":{"iv":"ZoUadU7oT19OXRbq","ct":"kWk7jujlqNTUDQ1OqJFiichVS7bM3Wh1Vklaur1pgP2WEL8KHl92IX6ruAaVPapdwGLiCcfGO48NPrIs8JzTzi3SVzSXO8reDrvIjUyNB5/7ExBevzxbJBJcOYtcfzj/iOyMQg=="},"6d788292ff40c0a2df89d1b73324048b576540206a345396180856760caa3582":{"iv":"OZUiN6jt/3PNQldc","ct":"PquGIYwVKbmsNnSM4qQzyKlE54/L3cb6pIdbjHas/3J9wOP/HjaIJLWmMypgxB9nA/nOvkTYCxB2qWvXM10hAdfkHsjUcc93sIOXN+euAf8gThKpKrDSeRv9wql8Q2zcHgmeEidwA4FS9VeqOJPyznYyBxWZdVZ0amoLlVWSehW5JrGyGol9iQy38v5orntXVczaTZjQPQZUXKucQXZmp7g7LCgCpoIQVnPdcm2FdWMnYNlMIsSjvy+QLNy5EpR/sqJlbfxbmi71GGex4SFrezA1UptzA7ukaJmUvR6jasZ4J1SP2DfIvSHlV9kglClBAjW/5eXGQeFbn852lLwBtXze9QzYnZ1qvxNIizb3FRQvP9aCemI="},"eeb5702b593251a5ef5b8cb51cd017cb55d5dd61e916ad7ab3709d7e426e9f69":{"iv":"KJ+KcvXcd/guLjHT","ct":"wf3yKX6dBIFKRB56RlHxRCpySWo+vd18pDV7YQlVXYr/uSuWDxUIDGtXRfrhpDI3E7qcoyL0l08NYzlB3xw3DXuj8c281d471EkQZiQB0D8Ls59qeX4tTIk15hnXPz30x86qmoM6ybGm4sXgVlEW2RpX5aNVLT8qJF5jCuEMa+7L/3RA5fj+8me7YqWSaysw4XdQe7c3l97gO+jGZhOSl1BciZvG9HPs/f697jlFbHX0P9SKxZs6lhIRcgfvjMUbzKRDiPuu+sbGmUJ8Ygzzpgu1uG5YoqR7lPdIkCpBSvSx5zrVMTFTNePpe3t2NZXJXFFDgthC9jqpZG4GE4OdUVMYVwHI9PsJlCDKXj+TVFGL7sPm2kaDmzJpRvRGGw=="},"d6ceaac8985d83918e191614967530f9b4fd7e476ef7cf8a152c5cacbced4eb6":{"iv":"fLsxKFu8KOGG2LFs","ct":"JSOs6+0RERywL25d/pjA2TK3gSOcfQvyYSiyJjy4Qsa0cKWsmlI5+np4ER2DLc9DXZgdCYwysTT68eSS5mCUN5lPQq0L6zxM+q02sHJtzjPpocKKKDlAE8VHCuGaSvH3BSFCBMw21/IITdFvMFwu4upxDkZqR+q8nbI/uhsq"},"9f13e4a65cfea3c4a782f095a36016b1ef40ee2c88ee5f6291bee4ecedd797cf":{"iv":"lw1es8FI5vstOYdu","ct":"hv6tu0oZ7YPZG+GJeUPx57SdrrangSK1InViCMIxoJES72IkPocVwaOvTsFkU4mALTkKQOar7ryPml0uORfieKY0TfuHhtgjvZzOt3k6fxhi59WwHdMe9RNnO6tkbXwWK5aBeBX9k7IGqadPEDggFLlDyEVMXLVL1RbudiLG1YfiwX9QVdxmtYcF12GguUdQmJW4qI43PAN4J7WRBhul90WCqmlC7N9SS0vNhfiiH9fSEU39oHOY2cRPgbY0+kAhrGe+9QvqpGOx++MaDT1xoCkKgaVZtaElnVk1D43bI4hFt2vQVJdhsCILbEdY4T54L6MdiHkyOo+ze0ZT22TWblY+sNzOfgyZDcUTDZgz5uM/Mvl2Xmjk"},"49c1c807a4c497b06a36ed3de987f4d4f3d9844c221057bf651be1700d77f805":{"iv":"aPIA3iTLwGLpk/gG","ct":"zNMmFUfzOa7BHpkp7Hfy4ATTOPPKWFSu15v8oZ8csq2gNQF+x4a2gOECkGSO98KPWSUaIl2bTeGlSIklXeFJsR0IlUGBEoLZ7jAwvOHlrgqoDp45kv1HN08hUiYMv+zo2BZ8gxI8gFaoSGeiXDKrwF8yuWEcTa/WJgYb91+gFL+Y7fNs++y7XhSdahov1yywhxdJCBzTPjDGCOg5gr4mqyAdCHgnE608am8dGHh7ZUYrIf6mi+rqPgwAuhpkbtMeF1pTjXjDBuZ24Apk7t61hU6bEkxs3QOZoq95eMmyIqoodGUI7ip80bSHlPnLxW+7hZwqSmi9njtwUiQyMb9UchEPgBicY/E057BTmxVGuA=="},"f3dc9f46fd09abbf6ef82262b2dfb4eb5b32a8ac10c1a1a8ce48c875b59a0f9b":{"iv":"nYbbc1IzHT+JvjoA","ct":"1+M5b0ANEAyFdc5s0YWpvUgYztGI+59umwDxm3LbeL/m3C1ocgqMLUzk6ZG/1qhG3NLvbl2pjpEzxHjcpFQR9ZangeJ96WZvSUGLbl1VSJiiKOJ7JTGoFTV+pwTPA4R5Ye0aYIIw6Yu9MlemYg7fNCQAzTWn4SLxDhQezS/nO+hFnCluyR4/G+ICyoDF/zCfkST4drP8GA17J4Cb4NW5JEBP1RgbWRCRWme6qpVXkpdvIK9680l5CJeyhLwlrmpFw8y00tylNOdeg/FRAupNAeWR2OTcKlUrEqLiwjLsa86yv2h5pp1NTZ+izjcJmhKfHR2dPIzV0D+OPMPd2DFbvoPgiIF42+/YbzyUEzCqtTlG72x8R3ua4rwnCN4HwfKFeDH7kNI+NR57DfRLMDnHktc4E2i7OmViR2g="},"5144a93628aceae813af94bfb0c3c679733bb84884ca29bad25ec590f72f9520":{"iv":"ZYhVRf/mTXIb2Pwk","ct":"196cvIQXT5eU0ufzr1kpx5hpsIvQ2JBVAOwWGIga9HyDGGgL6IQlV32n2mekcp+4I2SIjXfDkjqAGtg5tnAuJFL4w6dkmndnuEgyDXU9gKRrh46526CvuKs9OelTZNjpYV0="},"24a0cb808e6a0fdbd9cae14e78a4e2123d4b04ccb44cfa6ddcb4d8b7cf68a93f":{"iv":"gjX+X2NG6pBe7+s3","ct":"CYEdJ2cXDXtplgKoitgwR2UZKxFEK+Utw4c2d7cDG2E/2zI/YC9K3AMaSOUvkd14XsndyhkjPNgoXlVi7XKM9qEcj7BiPZvyTdQUsy40y6CKQBk5cqPMLBwRgmnZlmLpRgQ+5GjWHXSr9T01uw3sTj2qdQlGK21bkiuXUOW23ihA5hQI6/q6DwX2LPnVmAxc8yn44bYI+8+hIWR0L3uAI7FjhQmhswE4OYmINOZF7xs+8A5b/vDwiF4SpQKcDI5FGnEAH7UNqVGjrrNu0qqkNBKOiYMyiFgzTHCHx2pVI7XImyZnzeIxyJB+GpjxO2RLP8vd"},"6692232ea1c00c780df6a2637e8aa46055ec52df5e0dc6ccf1ceee1ea3e2157d":{"iv":"o/jyZoKAFSV56OPx","ct":"K7NgmDWFVUdoG+7/tOUPx7qgcclXyGus+KZjzqoV89gbN3rSjhK1cpMhMlcUJEUsFBSFcIRCewJd+pKO7dbtvA7xHlOTi/Vm+q/jWs8suqbjnm6mKOYi+46NfgGTlZ7G"},"bf5e41859904ec9a700305d8a9eb54b080cbf3853349f323f2ad252ef1478b8f":{"iv":"Fjke6OlAtJqkvNgE","ct":"qDkQW5Q7iM6vjC+t7kspkhFu340+TUipM5Gc/QM4Op26XmvN/RHFyAZUAPsDHAwc7Tqd9sizeXMpCSnd3TAOAkR0DTVd3MM75SR8r83T8skFdZpfNb+NGtleAGwOXtEtem4ARYoJ2EZbj5uq3p3iq0UAwAbzkiBGtIm/l22v4ihf/3I+euFiWwouIPnk1hPEHfS3ZyKtncSLl9/hpDhWGaN+P75VE0bY6+1AZsd9UWCEaaTXCmk5bn7+qSpqRbMrcuI3h/et3ejKjD1Z6pf1dYVyzaVRoQlDq1YooOVlmdQMLwnu7lnKTnQamNqXhenwmhfvWWgJa7R4IM4l6aWJeUVj3d2q/QMBOE8z"},"3551a85af53135ff0d2df34d2810657282297e0dfce42cb862a2745cbfa2892f":{"iv":"7HMSbqdN0agMJkdM","ct":"D50kvsUzmsGlEBTVXpPSv3PWPqx8Uv6E9GHDYa/smvzgRb5rQmmnNeMrzM3EXYX37Q5t4fTiiHN4AXRVLIdZNOZEFZ+5JWSWGIyRMXDVwe/h"},"e9088519b1c99f334f0a23ae20a8374b3beb72d3b99a7e420050b0f55336b18b":{"iv":"LymDGqD9WhRTDoqe","ct":"jXHacfGl7Me3NzeHiztIwYM5uzawXPmYXfxOzqXgb5Y2OvWg2wflGJZwQadovaxg0xzLsLSjeIPcXdcbBzICIW7GVBMzg/6bkdpVlJBPkxtON6pGqm9tszI4ZYPS2z7YgdZKM7OkFePIemoPDk9lYD8wWhL3m1A82y1he70AQRagsZ3ApKx0dEwm/PuHLZnqaowcsxWhhvc0"},"e38322ce4c427858079355e3dd196fac6d06bea52ecc21023bbdace63c4b5814":{"iv":"fehmK3yGQ8OT45U3","ct":"E2ByugilON4yEm8JJwIiSs3HX0GM+QQnw/O1v1Ttvt6T1xBh5yRBmW/GoivyQF7uR+FBM10EDcKwtOUct9uk3kFo5Q6f8uoqma86F1+IACSZcV+Qg+EfeADRuRyRcZDnuDFzFthrCeyoe+rZNmxXcaPur6LXR10VpHOglyAzYtdM174dsUBd/W3pqCYmdOI0z+5g6M6hvblMwMd7viTO+gMnbwBPjaa64jBJCbjtAYQcMLBab7jhCyVXv/K+oFagN0aezgjGZRQuAPktXfiwgSwpnEzAWNJrSA1DwNl5LazIpvyre7aOr3hrxPEWYy6OH8hKQQTHV1+JKK9cxu9tWninb71RJV5idOFP+uR9K3MGluFb5BMGp66jcZJKVdvEBQ=="},"e3f189ca48e1cb0fc953a6e4ea02d5a7748490749853f206b837c008313aa022":{"iv":"smWavEsmiT39UOjA","ct":"UAIgCU5iIpUxzNRlhPX9eu76j33wzHJLZ7/OkNGtnRBnfHOPZ0yuuSVD0QQijtizkCpeCrn7n8GL4sfYnE9sKM/J/R/WJ2FMAm+3sK/1GtojnDP5kyqzxJeOP4xi5IlOp+hQ6zLr3hy86T7UOBjDv8F5/dxRZDl/WryBf2GFxEmFZ7FqUNrxhj0KGzPi+qQqTNWYN/DF22gXmv335CyKjGHsYFqMvFM5DKL3bg7t7L5gqXazKCnL7Vx+UeXUi4Tbe8G8+qndMpq216Eru+auVKIX+n+Xpr0mdOdINuK39Yn/a+PsE61GEapEeNNuUF4c0LLtNzavZ7u1Gh4MMGI="},"b537ccdfc94dcea387c980c14af56710e821022b1592f1eb1ba4c6b0e67b375f":{"iv":"MaXywhe5AjU35ZTL","ct":"B+eyaPfnuMkkV1vt+NciB0QWtvqBpetv1FviBoMRJKpfz/kwMDzkGtAlo+jHpoYpGorZtylMwXhSVE8q1kB1MTvqHRCbLNTcrmSHT63n+KYiZs4qvZ5mFeaMmn4UGjz+o6HSvdQwT1gSQ4G/pxAs10xLbAMkw/lS7ZBgyxIHaw0aqpzXWgUca8Rjq7jGD5gILy4xRypyTCxVRGa8AI0Kgvh4Nwuy4mFYOHbl6TgtruI2Z/TJ2QgFDP5ZUFSn1ISTxq5FZn75wlVi55GrTFsRP5BCFNYwiUgofbh2tL76eYzcdhBVPM2V2yvj6XCQ6NVb"},"9be6f30c9f24dd051bf98e8af8afdb7fbfcc36af8ce904510e94e88b60b495c7":{"iv":"I9iM5Fv4Io96wNYE","ct":"1BWzWaJCHjrAbBGSkQ6inS0u33hox13uyg7SWPedHyANYVVOcqe7iQ7Z74Hk3exnPGILGlVPtBKPNMNip/NtpWuN5goY1JNnPpdc4WebrM54JpK9EFCRm1Su7WmtnY/GluBRpn91TXq2C5VeDnAO7W333Zye2L1lp8NpHPUu35GBlQvy1lkG4lxakaIZgsyQkszuN8xXGjwhlI1+pNxNAU973hgvUvH4f9sB+6dvfmP2CYv2nu4t4Pf4K3kzsTvdPfLyvYQTN+EBbF+BPaIbrVP49ydDlHiW0Uw0qGXXlFcoS9MGhhIQ7bJuLKqmnITUoYed5OxZITX9B7qGC/YunXWmlvAhxiJSBIXagr6sOPJiEcvCiM/BAFxvUMM0VApjiy9hHPw3w7EyyXpybfeKsesLGzT8NHk="},"b22e6cf10c5cb7beae05bb6d29e3eed6b5a59ef4f1e13028ec93ca85307a9364":{"iv":"QmxAygHAGwEzVdap","ct":"EzBuHLlZ58Z5mZmqMRP7O0bJNdF3fTuPVvpcgJrt2Dn50J+zn21ghVOnswvS5bazi0D3JUsw0us6YnMVPXoMI1Z7tvWAObgqo/vSBFlVrQsq7rdOE1GCQhuK+bZtdZKbbg=="},"ec84c4e5c610cbdd0d63625c13ca1c1a36cef0b65064c7f7e3b871ea3abb2e4d":{"iv":"mXLEU2umwrlJvISa","ct":"hvVYGaSDRgWtrBCxcvvUEkGHgXxe1zHn+G0v0xsNDXWQf0yd5ile0+5yrzygxMLHMruFRq2AkOXjj0CyLcK3Yt1s+lQSafScQnLVPKIG7wTD5n1wxVw3ju16Erdnr8EN8cp1O1YmzKrnqPpF3GNqwhL/PcjtBSIc/st/m5D+ko4lqRazMFmrod0Xi9Mhpdw6PvmnUgiU9+i1Tly+VF13s3VpDtzqtozwRWahQlX1zxK64k/Ub650eKmcWCk9Z+OcfPrnfubVLjGrujIb5K9y5XhH/yedeD8Ox7MYPdkl65NShFCrNaANUaHioVLYdXJBnx0l6aLTergFZFnI37SLr3zrZfY/P18746cJY7oMdwLpz+XKA1RwndPY+fo="},"83b662bd8d9e1d866f1e04fef544d27c0861b4da45f3ec4c05fcda8a03eef4c1":{"iv":"/nCQ22yli74qBHaV","ct":"ILSinbPUo16zIE8kdEGs+g/naSmZuqwfOey43seYIIrwGKDZ/A4Oz8p/ajJVDACJGDEX7Uvb4myvJFEYNgFJo3GDajkqqAVNzVBS"},"1cbd15c74ec5ad27e13b236f4c6fc436f1e1f7f667c0b697fc7b4a6c1519bdaf":{"iv":"Ur8sWgd3o+LIusaf","ct":"BuimHx38j1RojVgUvePIZPCx7JoLq/8vUo4UVLPNOPIREjl6dXLHFHyIgJIz5XzbWe1YMabli2MAEoFWZTeIyqH30stepC0AKAgtCe3TnbeepBsKyGQc1P1LFAuWOjfrS9d8WCPEHg4NeKrL9Zmuww=="}}};
+
+const enc = new TextEncoder();
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+const MONTHS = PAYLOAD.months;           // [{key,label}]
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+async function derive(id){
+  const base = await crypto.subtle.importKey('raw', enc.encode(id), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    {name:'PBKDF2', hash:'SHA-256', salt:b64(PAYLOAD.salt), iterations:PAYLOAD.iter}, base, 512);
+  return { lookup: hex(bits.slice(0,32)), key: await crypto.subtle.importKey('raw', bits.slice(32), 'AES-GCM', false, ['decrypt']) };
+}
+async function openRecord(id){
+  const {lookup,key} = await derive(id);
+  const rec = PAYLOAD.records[lookup];
+  if(!rec) return null;
+  try{
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(rec.iv)}, key, b64(rec.ct));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }catch(e){ return null; }
+}
+
+/* amounts are stored as whole baisa (1 OMR = 1000 baisa) so totals have no rounding error */
+const fmt = b => (Math.abs(b)/1000).toFixed(3);
+const signed = b => b===0 ? '0.000' : (b>0?'+':'−')+fmt(b);
+const kind = b => b>0 ? 'excess' : b<0 ? 'short' : 'zero';
+const word = b => b>0 ? 'Excess' : b<0 ? 'Short' : 'No difference';
+const sum = o => Object.values(o).reduce((a,v)=>a+v,0);
+
+let current = null;
+
+function monthDays(key){ return (current.months[key]) || {}; }
+
+function render(){
+  const sel = document.getElementById('month').value;
+  const keys = sel==='all' ? MONTHS.map(m=>m.key) : [sel];
+  const view = document.getElementById('view');
+
+  let total = 0, days = 0;
+  const parts = keys.map(k=>{
+    const d = monthDays(k); const t = sum(d); const n = Object.keys(d).length;
+    total += t; days += n;
+    return {k, d, t, n, label: MONTHS.find(m=>m.key===k).label};
+  });
+
+  const kd = kind(total);
+  const title = sel==='all' ? 'Total net difference – all months' : 'Total net difference – '+parts[0].label;
+  let html = `
+    <div class="hero ${kd}">
+      <div class="cap">${title}</div>
+      <div class="status">${days===0 ? 'NO DATA YET' : word(total).toUpperCase()}</div>
+      <div class="amt">${days===0 ? '–' : (total===0 ? '0.000' : fmt(total))} <small>${days===0 ? '' : 'OMR'}</small></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Total working days</div><div class="v">${days}</div></div>
+      <div class="stat"><div class="k">Net difference</div><div class="v ${total>0?'pos':total<0?'neg':''}">${signed(total)}</div></div>
+    </div>`;
+
+  if(days===0){
+    html += `<div class="empty">No records found for ${sel==='all'?'these months':parts[0].label} yet.</div>`;
+    view.innerHTML = html; return;
+  }
+
+  if(sel==='all'){
+    html += `<h3>Month summary</h3><table><thead><tr><th>Month</th><th class="n">Days</th><th class="n">Net (OMR)</th><th></th></tr></thead><tbody>`;
+    parts.forEach(p=>{
+      html += `<tr><td>${p.label}</td><td class="n">${p.n}</td><td class="n ${p.t>0?'pos':p.t<0?'neg':''}">${p.n?signed(p.t):'–'}</td><td class="n">${p.n?`<span class="pill ${kind(p.t)}">${word(p.t)}</span>`:''}</td></tr>`;
+    });
+    html += `<tr class="sub"><td>Total</td><td class="n">${days}</td><td class="n ${total>0?'pos':total<0?'neg':''}">${signed(total)}</td><td class="n"><span class="pill ${kd}">${word(total)}</span></td></tr></tbody></table>`;
+  }
+
+  html += `<h3>Daily net difference</h3><table><thead><tr><th>Date</th><th class="n">Net (OMR)</th><th class="n">Result</th></tr></thead><tbody>`;
+  parts.forEach(p=>{
+    if(!p.n) return;
+    if(sel==='all') html += `<tr class="mh"><td colspan="3">${p.label}</td></tr>`;
+    Object.keys(p.d).sort().forEach(dd=>{
+      const [y,m] = p.k.split('-').map(Number);
+      const wd = WD[new Date(y,m-1,+dd).getDay()];
+      const v = p.d[dd];
+      html += `<tr><td>${dd} ${MON[m-1]} <span style="color:var(--muted)">${wd}</span></td><td class="n ${v>0?'pos':v<0?'neg':''}">${signed(v)}</td><td class="n"><span class="pill ${kind(v)}">${word(v)}</span></td></tr>`;
+    });
+    html += `<tr class="sub"><td>${p.label} total · ${p.n} day${p.n>1?'s':''}</td><td class="n ${p.t>0?'pos':p.t<0?'neg':''}">${signed(p.t)}</td><td class="n"><span class="pill ${kind(p.t)}">${word(p.t)}</span></td></tr>`;
+  });
+  html += `</tbody></table>`;
+  view.innerHTML = html;
+}
+
+function show(rec,id){
+  current = rec;
+  document.getElementById('wname').textContent = rec.name.toLowerCase();
+  document.getElementById('wid').textContent = 'ID ' + id;
+  const sel = document.getElementById('month');
+  sel.innerHTML = '';
+  MONTHS.forEach(m=> sel.add(new Option(m.label, m.key)));
+  sel.add(new Option('Both months (total)', 'all'));
+  // default to the latest month that has data for this cashier
+  const withData = MONTHS.filter(m=>Object.keys(monthDays(m.key)).length);
+  sel.value = withData.length ? withData[withData.length-1].key : MONTHS[MONTHS.length-1].key;
+  document.getElementById('login').style.display='none';
+  document.getElementById('report').style.display='block';
+  render(); window.scrollTo(0,0);
+}
+
+document.getElementById('month').addEventListener('change', render);
+document.getElementById('back').addEventListener('click', ()=>{
+  current = null;
+  document.getElementById('view').innerHTML='';
+  document.getElementById('cid').value='';
+  document.getElementById('report').style.display='none';
+  document.getElementById('login').style.display='block';
+  document.getElementById('cid').focus();
+});
+document.getElementById('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const err = document.getElementById('err'), btn = document.getElementById('go');
+  const id = document.getElementById('cid').value.trim();
+  err.textContent='';
+  if(!/^\d{3,10}$/.test(id)){ err.textContent='Please enter your numeric Cashier ID.'; return; }
+  if(!(window.crypto && crypto.subtle)){ err.textContent='This page must be opened from a secure (https) link or as a local file.'; return; }
+  btn.disabled=true; btn.textContent='Checking…';
+  try{
+    const rec = await openRecord(id);
+    if(!rec){ err.textContent='ID not found. Please check your Cashier ID.'; }
+    else show(rec,id);
+  }catch(ex){ err.textContent='Something went wrong. Please try again.'; }
+  btn.disabled=false; btn.textContent='View';
+});
+</script>
+</body>
+</html>
